@@ -2,117 +2,150 @@
 <html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IME Life - All Branch Map</title>
+<title>IME Life - Branch Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{margin:0;font-family:Arial;display:flex}
-#sidebar{width:380px;height:100vh;overflow:auto;padding:14px;background:#fff;border-right:1px solid #ddd;box-sizing:border-box}
+#sidebar{width:380px;height:100vh;overflow:auto;padding:14px;background:#fff;box-sizing:border-box}
 #map{flex:1;height:100vh;position:relative}
-#searchBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:520px;background:white;padding:8px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#searchBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:500px;background:white;padding:8px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 #searchBox input{width:100%;padding:11px;font-size:16px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-#searchResults{max-height:280px;overflow:auto}
-.result{padding:10px;border-bottom:1px solid #eee;cursor:pointer}
-.result:hover{background:#fff3f0}
-.provBtn{border:1px solid #d62300;background:#fff;color:#d62300;padding:6px 10px;border-radius:20px;margin:3px 2px;cursor:pointer;font-size:13px}
+#searchResults{max-height:250px;overflow:auto}
+.result{padding:10px;border-bottom:1px solid #eee;cursor:pointer;background:#fff}
+.item{padding:11px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer}
+.item.active{border:2px solid #d62300;background:#fff0ed}
+.provBtn{border:1px solid #d62300;background:#fff;color:#d62300;padding:6px 10px;border-radius:20px;margin:2px;cursor:pointer}
 .provBtn.active{background:#d62300;color:#fff}
 #sideSearch{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:8px 0}
-.item{padding:11px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer}
-.item:hover{border-color:#d62300;background:#fffaf8}
-.item.active{border:2px solid #d62300;background:#fff0ed}
-.card{border:1px solid #eee;padding:10px;margin:8px 0;border-radius:10px;background:#fffaf8}
 .tag{background:#d62300;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px}
-.clearBtn{background:#333;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
 <div id="sidebar">
 <h2 style="color:#d62300;margin:0">IME Life Insurance</h2>
-<p style="margin:4px 0;color:#666">All 7 Province - Sabai Branch</p>
+<p>All 7 Province - Sabai Branch</p>
 <div id="provBtns"></div>
-<input id="sideSearch" placeholder="🔍 Branch / District / Manager khojnus...">
+<input id="sideSearch" placeholder="Search Branch...">
 <p><b id="total"></b></p>
 <div id="detail"></div>
 <div id="list"></div>
 </div>
-<div id="map"><div id="searchBox"><input id="mapSearch" placeholder="🔍 Search: Pokhara / Butwal / Janakpur / Dhangadhi..."><div id="searchResults"></div></div></div>
+<div id="map"><div id="searchBox"><input id="mapSearch" placeholder="Search: Pokhara / Butwal / Janakpur..."><div id="searchResults"></div></div></div>
 <script>
-const DATA = [
+// District ko approximate location - pin ko lagi
+var LOC = {
+ "jhapa":[26.55,87.85],"morang":[26.55,87.55],"sunsari":[26.65,87.15],"ilam":[26.90,87.95],"dhankuta":[26.95,87.35],"udayapur":[26.85,86.65],"terhathum":[27.10,87.55],"bhojpur":[27.15,87.05],"khotang":[27.20,86.85],
+ "dhanusha":[26.85,85.95],"mahottari":[26.65,85.85],"parsa":[27.05,84.85],"bara":[27.05,85.05],"rautahat":[26.95,85.25],"sarlahi":[26.95,85.55],"siraha":[26.65,86.20],"saptari":[26.60,86.65],
+ "kathmandu":[27.72,85.32],"lalitpur":[27.65,85.32],"bhaktapur":[27.67,85.42],"kavrepalanchok":[27.60,85.55],"chitwan":[27.65,84.45],"makwanpur":[27.45,85.05],"ramechhap":[27.35,86.05],"dolakha":[27.65,86.05],"sindhuli":[27.25,85.95],"dhading":[27.85,84.95],"nuwakot":[27.90,85.15],
+ "kaski":[28.25,83.95],"baglung":[28.25,83.60],"myagdi":[28.35,83.55],"syangja":[28.05,83.85],"tanahun":[27.95,84.25],"gorkha":[28.00,84.65],"nawalpur":[27.85,84.15],"lamjung":[28.15,84.35],"parbat":[28.20,83.65],
+ "rupandehi":[27.60,83.45],"banke":[28.05,81.65],"dang":[28.05,82.35],"kapilvastu":[27.55,83.05],"bardiya":[28.35,81.55],"palpa":[27.85,83.55],"gulmi":[28.05,83.25],"pyuthan":[28.05,82.85],"arghakhanchi":[27.95,83.15],
+ "surkhet":[28.60,81.65],"dailekh":[28.85,81.75],"jajarkot":[28.75,82.15],"salyan":[28.35,82.15],"jumla":[29.25,82.15],"kalikot":[29.15,81.85],"rukum west":[28.65,82.45],
+ "kailali":[28.70,80.60],"kanchanpur":[28.95,80.35],"dadeldhura":[29.30,80.55],"doti":[29.25,80.95],"achham":[29.05,81.25],"bajhang":[29.55,81.15],"darchula":[29.85,80.65],"baitadi":[29.55,80.45]
+};
+var DATA = [
  {prov:"Koshi", dist:"jhapa", office:"Bhadrapur", manager:"Sushil Subedi", phone:"023-452536"},
  {prov:"Koshi", dist:"jhapa", office:"Birtamode", manager:"Keshav Kumar Poudel", phone:"023-536671"},
  {prov:"Koshi", dist:"jhapa", office:"Damak", manager:"Ngima Sherpa", phone:"023-571109"},
- {prov:"Koshi", dist:"jhapa", office:"Budhabare", manager:"Rajesh Karki", phone:"023-555508"},
- {prov:"Koshi", dist:"jhapa", office:"Gauradaha", manager:"Bhim Adhikari", phone:"023-480002"},
  {prov:"Koshi", dist:"morang", office:"Biratnagar", manager:"Nirmala Subedi", phone:"021-570037"},
- {prov:"Koshi", dist:"morang", office:"Biratchowk", manager:"Yam Nath Dahal", phone:"021-547344"},
  {prov:"Koshi", dist:"sunsari", office:"Dharan", manager:"Nimendra Limbu", phone:"025-535722"},
  {prov:"Koshi", dist:"sunsari", office:"Itahari", manager:"Bikash Shrestha", phone:"025-585055"},
- {prov:"Koshi", dist:"sunsari", office:"Inaruwa", manager:"Nimesh Pokharel", phone:"025-566597"},
- {prov:"Koshi", dist:"sunsari", office:"Duhabi", manager:"Amit Kumar Sardar", phone:"025-542244"},
- {prov:"Koshi", dist:"sunsari", office:"Jhumka", manager:"Nisha Kumari Chaudhary", phone:"025-562456"},
  {prov:"Koshi", dist:"ilam", office:"Ilam", manager:"Manges Khatri", phone:"027-524759"},
- {prov:"Koshi", dist:"dhankuta", office:"Dhankuta", manager:"Bishnu Bhakta Dawadi", phone:"026-523466"},
- {prov:"Koshi", dist:"udayapur", office:"Gaighat", manager:"Krishna Prasad Ghimire", phone:"035-422545"},
- {prov:"Koshi", dist:"terhathum", office:"Basantapur", manager:"Roshan Shrestha", phone:"026-402126"},
- {prov:"Koshi", dist:"bhojpur", office:"Bhojpur", manager:"Ajay Kumar Rajbanshi", phone:"029-420046"},
- {prov:"Koshi", dist:"khotang", office:"Diktel", manager:"Abindra Rai", phone:"036-420766"},
  {prov:"Madhesh", dist:"dhanusha", office:"Janakpur", manager:"IME Janakpur", phone:"041-520000"},
- {prov:"Madhesh", dist:"dhanusha", office:"Dhanushadham", manager:"IME Dhanushadham", phone:"041-520001"},
  {prov:"Madhesh", dist:"mahottari", office:"Bardibas", manager:"IME Bardibas", phone:"044-550000"},
- {prov:"Madhesh", dist:"mahottari", office:"Jaleshwor", manager:"IME Jaleshwor", phone:"044-520000"},
- {prov:"Madhesh", dist:"mahottari", office:"Gaushala", manager:"IME Gaushala", phone:"044-560000"},
  {prov:"Madhesh", dist:"parsa", office:"Birgunj", manager:"IME Birgunj", phone:"051-520000"},
- {prov:"Madhesh", dist:"bara", office:"Kalaiya", manager:"IME Kalaiya", phone:"053-550000"},
- {prov:"Madhesh", dist:"rautahat", office:"Gaur", manager:"IME Gaur", phone:"055-520000"},
- {prov:"Madhesh", dist:"sarlahi", office:"Malangwa", manager:"IME Malangwa", phone:"046-520000"},
- {prov:"Madhesh", dist:"sarlahi", office:"Lalbandi", manager:"IME Lalbandi", phone:"046-500000"},
  {prov:"Madhesh", dist:"siraha", office:"Siraha", manager:"IME Siraha", phone:"033-520000"},
- {prov:"Madhesh", dist:"saptari", office:"Rajbiraj", manager:"IME Rajbiraj", phone:"031-520000"},
  {prov:"Bagmati", dist:"kathmandu", office:"Maharajgunj", manager:"Kabir Man Napit", phone:"01-5909651"},
  {prov:"Bagmati", dist:"kathmandu", office:"Naagpokhari", manager:"Sumit Bhatta", phone:"01-5907670"},
- {prov:"Bagmati", dist:"kathmandu", office:"Putalisadak - Head Office", manager:"IME Life Head Office", phone:"01-5900000"},
- {prov:"Bagmati", dist:"kathmandu", office:"Baneshwor", manager:"IME Baneshwor", phone:"01-5700000"},
- {prov:"Bagmati", dist:"kathmandu", office:"Chabahil", manager:"IME Chabahil", phone:"01-4800000"},
+ {prov:"Bagmati", dist:"kathmandu", office:"Putalisadak Head Office", manager:"IME Head Office", phone:"01-5900000"},
  {prov:"Bagmati", dist:"lalitpur", office:"Pulchowk", manager:"IME Lalitpur", phone:"01-5500000"},
- {prov:"Bagmati", dist:"lalitpur", office:"Satdobato", manager:"IME Satdobato", phone:"01-5550000"},
  {prov:"Bagmati", dist:"bhaktapur", office:"Bhaktapur", manager:"IME Bhaktapur", phone:"01-6600000"},
- {prov:"Bagmati", dist:"kavrepalanchok", office:"Banepa", manager:"IME Banepa", phone:"011-660000"},
  {prov:"Bagmati", dist:"chitwan", office:"Narayanghat", manager:"IME Narayanghat", phone:"056-590000"},
- {prov:"Bagmati", dist:"chitwan", office:"Bharatpur", manager:"IME Bharatpur", phone:"056-520000"},
  {prov:"Bagmati", dist:"makwanpur", office:"Hetauda", manager:"IME Hetauda", phone:"057-520000"},
- {prov:"Bagmati", dist:"ramechhap", office:"Manthali", manager:"Pramila Karki Subedi", phone:"048-590021"},
- {prov:"Bagmati", dist:"dolakha", office:"Charikot", manager:"IME Charikot", phone:"049-520000"},
- {prov:"Bagmati", dist:"sindhuli", office:"Sindhuli", manager:"IME Sindhuli", phone:"047-520000"},
- {prov:"Bagmati", dist:"dhading", office:"Dhading Besi", manager:"IME Dhading", phone:"010-520000"},
- {prov:"Bagmati", dist:"nuwakot", office:"Bidur", manager:"IME Bidur", phone:"010-560000"},
- {prov:"Gandaki", dist:"kaski", office:"Pokhara - Newroad", manager:"IME Pokhara", phone:"061-520000"},
- {prov:"Gandaki", dist:"kaski", office:"Pokhara - Lakeside", manager:"IME Pokhara", phone:"061-530000"},
+ {prov:"Gandaki", dist:"kaski", office:"Pokhara Newroad", manager:"IME Pokhara", phone:"061-520000"},
+ {prov:"Gandaki", dist:"kaski", office:"Pokhara Lakeside", manager:"IME Pokhara", phone:"061-530000"},
  {prov:"Gandaki", dist:"baglung", office:"Baglung", manager:"IME Baglung", phone:"068-520000"},
- {prov:"Gandaki", dist:"myagdi", office:"Beni", manager:"IME Beni", phone:"069-520000"},
  {prov:"Gandaki", dist:"syangja", office:"Syangja", manager:"IME Syangja", phone:"063-420000"},
- {prov:"Gandaki", dist:"syangja", office:"Waling", manager:"IME Waling", phone:"063-440000"},
- {prov:"Gandaki", dist:"tanahun", office:"Damauli", manager:"IME Damauli", phone:"065-560000"},
- {prov:"Gandaki", dist:"gorkha", office:"Gorkha", manager:"IME Gorkha", phone:"064-420000"},
- {prov:"Gandaki", dist:"nawalpur", office:"Kawasoti", manager:"IME Kawasoti", phone:"078-540000"},
- {prov:"Gandaki", dist:"lamjung", office:"Besisahar", manager:"IME Besisahar", phone:"066-520000"},
- {prov:"Gandaki", dist:"parbat", office:"Kusma", manager:"IME Kusma", phone:"067-420000"},
  {prov:"Lumbini", dist:"rupandehi", office:"Butwal", manager:"IME Butwal", phone:"071-540000"},
  {prov:"Lumbini", dist:"rupandehi", office:"Bhairahawa", manager:"Saroj Thakuri", phone:"071-571872"},
  {prov:"Lumbini", dist:"banke", office:"Nepalgunj", manager:"IME Nepalgunj", phone:"081-520000"},
- {prov:"Lumbini", dist:"banke", office:"Kohalpur", manager:"IME Kohalpur", phone:"081-540000"},
  {prov:"Lumbini", dist:"dang", office:"Ghorahi", manager:"IME Ghorahi", phone:"082-560000"},
- {prov:"Lumbini", dist:"dang", office:"Tulsipur", manager:"IME Tulsipur", phone:"082-520000"},
- {prov:"Lumbini", dist:"kapilvastu", office:"Chandrauta", manager:"IME Kapilvastu", phone:"076-540726"},
- {prov:"Lumbini", dist:"kapilvastu", office:"Taulihawa", manager:"IME Taulihawa", phone:"076-560000"},
- {prov:"Lumbini", dist:"bardiya", office:"Bansgadhi", manager:"Bhim Kumari Sharma Jaisi", phone:"084-590560"},
- {prov:"Lumbini", dist:"bardiya", office:"Gulariya", manager:"IME Gulariya", phone:"084-420000"},
- {prov:"Lumbini", dist:"palpa", office:"Tansen", manager:"IME Tansen", phone:"075-520000"},
- {prov:"Lumbini", dist:"gulmi", office:"Tamghas", manager:"IME Tamghas", phone:"079-520000"},
- {prov:"Lumbini", dist:"pyuthan", office:"Pyuthan", manager:"IME Pyuthan", phone:"086-460000"},
- {prov:"Lumbini", dist:"arghakhanchi", office:"Sandhikharka", manager:"IME Sandhikharka", phone:"077-420000"},
- {prov:"Karnali", dist:"surkhet", office:"Birendranagar - Surkhet", manager:"IME Surkhet", phone:"083-520000"},
- {prov:"Karnali", dist:"dailekh", office:"Dailekh", manager:"IME Dailekh", phone:"089-420000"},
- {prov:"Karnali", dist:"jajarkot", office:"Jajarkot", manager:"IME Jajarkot", phone:"089-430000"},
- {prov:"Karnali", dist:"salyan", office:"Salyan", manager:"IME Salyan", phone:"088-520000"},
+ {prov:"Karnali", dist:"surkhet", office:"Birendranagar Surkhet", manager:"IME Surkhet", phone:"083-520000"},
  {prov:"Karnali", dist:"jumla", office:"Jumla", manager:"IME Jumla", phone:"087-520000"},
- {prov:"Karnali",
+ {prov:"Sudurpaschim", dist:"kailali", office:"Dhangadhi", manager:"IME Dhangadhi", phone:"091-520000"},
+ {prov:"Sudurpaschim", dist:"kanchanpur", office:"Mahendranagar", manager:"IME Mahendranagar", phone:"099-520000"},
+ {prov:"Sudurpaschim", dist:"dadeldhura", office:"Dadeldhura", manager:"IME Dadeldhura", phone:"096-420000"}
+];
+var currentProv="All";
+var map = L.map('map').setView([28.2,84.0],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+var marker = null;
+function clean(s){ return String(s||"").toLowerCase(); }
+function selectBranch(idx){
+  var b = DATA[idx];
+  document.getElementById('detail').innerHTML = '<div style="border:2px solid #d62300;padding:10px;border-radius:10px"><b>'+b.office+' Branch</b> <span class="tag">'+b.prov+'</span><br>District: '+b.dist+'<br>Manager: '+b.manager+'<br>Phone: '+b.phone+'<br><br><a href="tel:'+b.phone+'">Call Garnus</a></div>';
+  var items = document.querySelectorAll('.item');
+  for(var i=0;i<items.length;i++) items[i].classList.remove('active');
+  var el = document.getElementById('branch-'+idx);
+  if(el) el.classList.add('active');
+  var pos = LOC[b.dist] || [28.2,84.0];
+  if(marker) map.removeLayer(marker);
+  marker = L.marker(pos).addTo(map);
+  marker.bindPopup('<b>IME Life - '+b.office+'</b><br>'+b.dist+', '+b.prov+'<br>'+b.manager+'<br>'+b.phone).openPopup();
+  map.setView(pos, 10);
+  document.getElementById('searchResults').innerHTML="";
+  document.getElementById('mapSearch').value = b.office;
+  console.log("Branch selected:", b.office);
+}
+function render(filter){
+  filter = filter || "";
+  var q = clean(filter);
+  var html = "";
+  var count = 0;
+  for(var i=0;i<DATA.length;i++){
+    var b = DATA[i];
+    if(currentProv!=="All" && b.prov!==currentProv) continue;
+    if(q && clean(b.dist).indexOf(q)===-1 && clean(b.office).indexOf(q)===-1 && clean(b.prov).indexOf(q)===-1) continue;
+    count++;
+    html += '<div class="item" id="branch-'+i+'" onclick="selectBranch('+i+')"><b>'+b.office+'</b> <span class="tag">'+b.prov+'</span><br><small>'+b.dist+' - '+b.manager+' - '+b.phone+'</small></div>';
+  }
+  document.getElementById('total').innerText = currentProv + ' : ' + count + ' branch';
+  document.getElementById('list').innerHTML = html || '<p>Kei bhetena</p>';
+}
+function setProv(p){
+  currentProv=p;
+  var btns=document.querySelectorAll('.provBtn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  render(document.getElementById('sideSearch').value);
+  renderProvBtns();
+}
+function renderProvBtns(){
+  var provs=["All","Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpaschim"];
+  var h="";
+  for(var i=0;i<provs.length;i++){
+    h += '<button class="provBtn '+(provs[i]===currentProv?'active':'')+'" onclick="setProv(\''+provs[i]+'\')">'+provs[i]+'</button>';
+  }
+  document.getElementById('provBtns').innerHTML=h;
+}
+document.getElementById('sideSearch').addEventListener('input', function(e){ render(e.target.value); });
+document.getElementById('mapSearch').addEventListener('input', function(e){
+  var q=clean(e.target.value);
+  var box=document.getElementById('searchResults');
+  if(!q){ box.innerHTML=""; render(''); return; }
+  var h="";
+  var n=0;
+  for(var i=0;i<DATA.length;i++){
+    var b=DATA[i];
+    if(clean(b.office).indexOf(q)!==-1 || clean(b.dist).indexOf(q)!==-1){
+      h+='<div class="result" onclick="selectBranch('+i+')"><b>'+b.office+'</b> - '+b.dist+' ('+b.prov+')</div>';
+      n++; if(n>=8) break;
+    }
+  }
+  box.innerHTML=h || '<div class="result">Kei bhetena</div>';
+  render(e.target.value);
+});
+renderProvBtns();
+render('');
+</script>
+</body>
+</html>
