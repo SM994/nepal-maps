@@ -1,149 +1,124 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IME Life Insurance - Verified Branch Map</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IME Life - Branch Map | 156 Branches</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{margin:0;font-family:Arial;display:flex}
-#sidebar{width:380px;height:100vh;overflow:auto;padding:14px;background:#fff;box-sizing:border-box;border-right:1px solid #ddd}
-#map{flex:1;height:100vh;position:relative;background:#e8f5e9}
-#searchBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:500px;background:white;padding:8px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#sidebar{width:390px;height:100vh;overflow:auto;padding:14px;background:#fff;box-sizing:border-box}
+#map{flex:1;height:100vh;position:relative}
+#searchBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:520px;background:white;padding:8px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 #searchBox input{width:100%;padding:11px;font-size:16px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-#searchResults{max-height:250px;overflow:auto;background:#fff}
-.result{padding:10px;border-bottom:1px solid #eee;cursor:pointer}
-.item{padding:11px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer;background:#fff}
+#searchResults{max-height:260px;overflow:auto}
+.result{padding:10px;border-bottom:1px solid #eee;cursor:pointer;background:#fff}
+.item{padding:11px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer}
 .item.active{border:2px solid #d62300;background:#fff0ed}
 .provBtn{border:1px solid #d62300;background:#fff;color:#d62300;padding:6px 10px;border-radius:20px;margin:2px;cursor:pointer}
 .provBtn.active{background:#d62300;color:#fff}
 #sideSearch{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:8px 0}
 .tag{background:#d62300;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px}
-.badge{background:#e8f5e9;color:#1a7a2e;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-#error{color:red;font-weight:bold}
+a{color:#d62300}
+@media(max-width:800px){body{flex-direction:column}#sidebar{width:100%;height:45vh}#map{height:55vh}}
 </style>
 </head>
 <body>
 <div id="sidebar">
 <h2 style="color:#d62300;margin:0">IME Life Insurance</h2>
-<p style="margin:4px 0">Verified Branch Map <span class="badge">✓ Verified Only</span></p>
-<p style="font-size:12px;color:#666;margin:0">Source: imelifeinsurance.com - IME Network<br>Unverified branch haru janajani rakheko chaina.</p>
-<p id="error"></p>
+<p style="margin:4px 0">All 7 Province - 156 Branches</p>
 <div id="provBtns"></div>
-<input id="sideSearch" placeholder="Search Branch / District / Manager...">
-<p><b id="total">Loading...</b></p>
+<input id="sideSearch" placeholder="Search Branch / Manager / District...">
+<p><b id="total"></b></p>
 <div id="detail"></div>
-<div id="list"><p>List load hudai cha...</p></div>
+<div id="list"></div>
 </div>
-<div id="map"><div id="searchBox"><input id="mapSearch" placeholder="Search: Biratnagar / Birgunj / Bansgadhi..."><div id="searchResults"></div></div></div>
-
+<div id="map"><div id="searchBox"><input id="mapSearch" placeholder="Search: Pokhara / Butwal / Janakpur..."><div id="searchResults"></div></div></div>
 <script>
-var LOC = {
- "jhapa":[26.55,87.85],"morang":[26.55,87.55],"sunsari":[26.65,87.15],"ilam":[26.90,87.95],"dhankuta":[26.95,87.35],"udayapur":[26.85,86.65],"terhathum":[27.10,87.55],"bhojpur":[27.15,87.05],"khotang":[27.20,86.85],"sankhuwasabha":[27.35,87.20],
- "parsa":[27.05,84.85],"bara":[27.05,85.05],
- "dolakha":[27.65,86.05],
- "bardiya":[28.35,81.55],"kapilvastu":[27.55,83.05],
- "dailekh":[28.85,81.75],"jumla":[29.25,82.15],
- "baitadi":[29.55,80.45],"bajura":[29.55,81.15]
+var LOC={
+"basantapur":[26.95,87.35],"bhadrapur":[26.55,87.95],"bhojpur":[27.15,87.05],"biratchowk":[26.55,87.45],"biratnagar":[26.45,87.28],"birtamode":[26.65,87.95],"budhabare":[26.75,87.90],"damak":[26.65,87.70],"dhankuta":[26.95,87.35],"dharan":[26.80,87.60],"diktel":[27.20,86.80],"duhabi":[26.55,87.25],"gaighat":[26.80,86.65],"gauradaha":[26.55,87.75],"ilam":[26.90,87.95],"inaruwa":[26.60,87.15],"itahari":[26.65,87.25],"jhumka":[26.60,87.35],"kakarbhitta":[26.65,88.15],"katari":[26.95,86.40],"khandbari":[27.35,87.05],"okhaldhunga":[27.30,86.50],"pathari":[26.60,87.55],"phidim":[27.15,87.75],"phikal":[26.95,88.05],"surunga":[26.65,87.85],"taplejung":[27.35,87.65],"tarhara":[26.70,87.25],"tehrathum":[27.10,87.55],"urlabari":[26.65,87.55],
+"bardibas":[26.95,85.55],"birgunj":[27.00,84.85],"chandrapur":[27.15,85.35],"gaur":[26.75,85.25],"harion":[27.10,85.55],"janakpur":[26.75,85.95],"jeetpur":[27.15,84.95],"kalaiya":[27.05,85.05],"lahan":[26.70,86.45],"malangawa":[26.85,85.55],"mirchaiya":[26.85,86.35],"rajbiraj":[26.50,86.75],"siraha":[26.65,86.20],"garuda":[26.95,85.35],"lalbandi":[27.05,85.65],
+"banepa":[27.65,85.55],"baneswor":[27.70,85.35],"bhaisepati":[27.65,85.30],"bhaktapur":[27.67,85.42],"chabahil":[27.72,85.35],"chanauli":[27.65,84.35],"chapagaun":[27.60,85.30],"charikot":[27.65,86.05],"dhading":[27.85,84.95],"gatthaghar":[27.67,85.40],"gaushala":[27.70,85.35],"gongabu":[27.75,85.30],"hakimchowk":[27.65,84.45],"hetauda":[27.45,85.05],"imadol":[27.65,85.35],"kalanki":[27.70,85.25],"kirtipur":[27.65,85.30],"kumaripati":[27.65,85.32],"maharajgunj":[27.75,85.32],"manthali":[27.35,86.05],"naagpokhari":[27.72,85.32],"narayanghat":[27.65,84.45],"nepaltar":[27.75,85.30],"new road":[27.70,85.30],"nuwakot":[27.90,85.15],"panauti":[27.60,85.50],"pepsicola":[27.68,85.35],"rampur, chitwan":[27.60,84.35],"sindhuli":[27.25,85.95],"swayambhu":[27.72,85.28],"tahachal":[27.70,85.28],"tandi":[27.60,84.55],"tokha":[27.78,85.32],
+"abukhaireni":[27.95,84.55],"baglung":[28.25,83.60],"beni":[28.35,83.55],"besiSahar":[28.25,84.35],"bhimad":[27.95,84.15],"birauta":[28.20,83.95],"chauthe":[28.20,83.95],"damauli":[27.95,84.25],"dulegauda":[27.95,84.25],"gaidakot":[27.70,84.40],"galkot":[28.20,83.45],"gorkha":[28.00,84.65],"hemja":[28.25,83.85],"kawasoti":[27.60,84.15],"kusma":[28.20,83.65],"lekhnath":[28.15,84.00],"palungtar":[28.05,84.50],"pokhara":[28.20,83.95],"sotipasal":[28.20,83.95],"sundar bazar":[28.15,84.35],"waling":[28.05,83.75],
+"bansgadhi":[28.35,81.55],"bardaghat":[27.55,83.75],"bhairahawa":[27.50,83.45],"bhalubang":[28.05,82.75],"bhurigaun":[28.30,81.55],"butwal":[27.70,83.45],"chandrauta":[27.70,83.05],"devdaha":[27.65,83.55],"dang":[28.05,82.35],"gulariya":[28.35,81.35],"gulmi":[28.05,83.25],"jitpur":[27.65,83.65],"kohalpur":[28.15,81.65],"lamahi":[28.00,82.35],"manigram":[27.60,83.45],"murgiya":[27.60,83.45],"nepalgunj":[28.05,81.60],"palpa":[27.85,83.55],"parasi":[27.55,83.65],"pyuthan":[28.05,82.85],"rajapur":[28.45,81.15],"rampur, palpa":[27.85,83.55],"raptisonari":[28.05,81.65],"rolpa":[28.35,82.65],"sandhikharka":[27.95,83.15],"taulihawa":[27.55,83.05],"tulsipur":[28.15,82.30],"traffic chowk":[27.70,83.45],"sunwal":[27.60,83.65],
+"dailekh":[28.85,81.75],"jajarkot":[28.75,82.15],"jumla":[29.25,82.15],"manma":[29.15,81.85],"mehelkuna":[28.85,81.95],"mugu":[29.55,82.05],"salyan":[28.35,82.15],"surkhet":[28.60,81.65],"west rukum":[28.65,82.45],
+"achham":[29.05,81.25],"attariya":[28.85,80.55],"baitadi":[29.55,80.45],"bajhang":[29.55,81.15],"bajura":[29.35,81.35],"belauri":[28.65,80.35],"bhajani":[28.50,81.05],"dadeldhura":[29.30,80.55],"darchula":[29.85,80.65],"dhangadhi":[28.70,80.60],"dipayal":[29.25,80.95],"jhalari":[28.90,80.45],"kolti":[29.35,81.35],"lamki":[28.60,80.85],"mahendranagar":[28.95,80.35],"punarbas":[28.65,80.45],"shanfebagar":[29.15,81.25],"sukhad":[28.60,80.95],"tikapur":[28.50,81.05]
 };
-
-// *** VERIFIED ONLY - Official IME Network bata confirm bhako matra ***
-var DATA = [
- {prov:"Koshi", dist:"jhapa", office:"Basantapur", manager:"Roshan Shrestha", phone:"026-402126"},
- {prov:"Koshi", dist:"jhapa", office:"Bhadrapur", manager:"Sushil Subedi", phone:"023-452536"},
- {prov:"Koshi", dist:"bhojpur", office:"Bhojpur", manager:"Ajay Kumar Rajbanshi", phone:"029-420046"},
- {prov:"Koshi", dist:"morang", office:"Biratchowk", manager:"Yam Nath Dahal", phone:"021-547344"},
- {prov:"Koshi", dist:"morang", office:"Biratnagar", manager:"Nirmala Subedi", phone:"021-570037"},
- {prov:"Koshi", dist:"jhapa", office:"Birtamode", manager:"Keshav Kumar Poudel", phone:"023-536671"},
- {prov:"Koshi", dist:"jhapa", office:"Budhabare", manager:"Rajesh Karki", phone:"023-555508"},
- {prov:"Koshi", dist:"jhapa", office:"Damak", manager:"Ngima Sherpa", phone:"023-571109"},
- {prov:"Koshi", dist:"dhankuta", office:"Dhankuta", manager:"Bishnu Bhakta Dawadi", phone:"026-523466"},
- {prov:"Koshi", dist:"sunsari", office:"Dharan", manager:"Nimendra Limbu", phone:"025-535722"},
- {prov:"Koshi", dist:"khotang", office:"Diktel", manager:"Abindra Rai", phone:"036-420766"},
- {prov:"Koshi", dist:"sunsari", office:"Duhabi", manager:"Amit Kumar Sardar", phone:"025-542244"},
- {prov:"Koshi", dist:"udayapur", office:"Gaighat", manager:"Krishna Prasad Ghimire", phone:"035-422545"},
- {prov:"Koshi", dist:"jhapa", office:"Gauradaha", manager:"Bhim Adhikari", phone:"023-480002"},
- {prov:"Koshi", dist:"ilam", office:"Ilam", manager:"Manges Khatri", phone:"027-524759"},
- {prov:"Koshi", dist:"sunsari", office:"Inaruwa", manager:"Nimesh Pokharel", phone:"025-566597"},
- {prov:"Koshi", dist:"sunsari", office:"Itahari", manager:"Bikash Shrestha", phone:"025-585055"},
- {prov:"Koshi", dist:"sunsari", office:"Jhumka", manager:"Nisha Kumari Chaudhary", phone:"025-562456"},
- {prov:"Koshi", dist:"jhapa", office:"Kakarbhitta", manager:"Hari Prasad Mishra", phone:"023-567527"},
- {prov:"Koshi", dist:"udayapur", office:"Katari", manager:"Raj Kumar Karki", phone:"035-450097"},
- {prov:"Koshi", dist:"sankhuwasabha", office:"Khandbari", manager:"Kabindra Shrestha", phone:"029-562106"},
- {prov:"Madhesh", dist:"parsa", office:"Birgunj", manager:"Shiv Kumar Das", phone:"051-533762"},
- {prov:"Madhesh", dist:"bara", office:"Kalaiya", manager:"Rajesh Kumar Singh Rajput", phone:"053-550229"},
- {prov:"Bagmati", dist:"dolakha", office:"Charikot", manager:"Rukmani Shiwakoti", phone:"049-421508"},
- {prov:"Lumbini", dist:"bardiya", office:"Bansgadhi", manager:"Bhim Kumari Sharma Jaisi", phone:"084-590560"},
- {prov:"Lumbini", dist:"bardiya", office:"Bhurigaun", manager:"Mina Rijal", phone:"084-403173"},
- {prov:"Lumbini", dist:"kapilvastu", office:"Chandrauta", manager:"Basundhara Acharya", phone:"076-540726"},
- {prov:"Karnali", dist:"dailekh", office:"Dailekh", manager:"Karna Bahadur Bisunkhe", phone:"089-410161"},
- {prov:"Karnali", dist:"jumla", office:"Jumla", manager:"IME Life Jumla", phone:"087-520604"},
- {prov:"Sudurpaschim", dist:"baitadi", office:"Baitadi", manager:"IME Life Baitadi", phone:"095-520630"},
- {prov:"Sudurpaschim", dist:"bajura", office:"Bajura", manager:"Gopal Raj Upadhaya", phone:"097-541337"}
-];
-var currentProv="All";
-var map = null;
-var marker = null;
-function clean(s){ return String(s||"").toLowerCase(); }
-function selectBranch(idx){
-  var b = DATA[idx];
-  document.getElementById('detail').innerHTML = '<div style="border:2px solid #d62300;padding:10px;border-radius:10px"><b>'+b.office+' Branch</b> <span class="tag">'+b.prov+'</span> <span class="badge">✓ Verified</span><br>District: '+b.dist+'<br>Manager: '+b.manager+'<br>Phone: '+b.phone+'<br><br><a href="tel:'+b.phone+'">Call Garnus</a></div>';
-  var items = document.querySelectorAll('.item');
-  for(var i=0;i<items.length;i++) items[i].classList.remove('active');
-  var el = document.getElementById('branch-'+idx);
-  if(el) el.classList.add('active');
-  var pos = LOC[b.dist] || [28.2,84.0];
-  if(map){
-    if(marker) map.removeLayer(marker);
-    marker = L.marker(pos).addTo(map);
-    marker.bindPopup('<b>IME Life - '+b.office+'</b><br>'+b.dist+', '+b.prov+'<br>'+b.manager+'<br>'+b.phone).openPopup();
-    map.setView(pos, 10);
-  }
-  document.getElementById('searchResults').innerHTML="";
-}
-function render(filter){
-  filter = filter || "";
-  var q = clean(filter);
-  var html = ""; var count = 0;
-  for(var i=0;i<DATA.length;i++){
-    var b = DATA[i];
-    if(currentProv!=="All" && b.prov!==currentProv) continue;
-    if(q && clean(b.dist).indexOf(q)===-1 && clean(b.office).indexOf(q)===-1 && clean(b.prov).indexOf(q)===-1 && clean(b.manager).indexOf(q)===-1) continue;
-    count++;
-    html += '<div class="item" id="branch-'+i+'" onclick="selectBranch('+i+')"><b>'+b.office+'</b> <span class="tag">'+b.prov+'</span> <span class="badge">✓</span><br><small>'+b.dist+' - '+b.manager+' - '+b.phone+'</small></div>';
-  }
-  document.getElementById('total').innerText = currentProv + ' : ' + count + ' verified branch';
-  document.getElementById('list').innerHTML = html || '<p>Kei bhetena</p>';
-}
-function setProv(p){ currentProv=p; render(document.getElementById('sideSearch').value); renderProvBtns(); }
-function renderProvBtns(){
-  var provs=["All","Koshi","Madhesh","Bagmati","Lumbini","Karnali","Sudurpaschim"];
-  var h="";
-  for(var i=0;i<provs.length;i++){ h += '<button class="provBtn '+(provs[i]===currentProv?'active':'')+'" onclick="setProv(\''+provs[i]+'\')">'+provs[i]+'</button>'; }
-  document.getElementById('provBtns').innerHTML=h;
-}
-document.getElementById('sideSearch').addEventListener('input', function(e){ render(e.target.value); });
-document.getElementById('mapSearch').addEventListener('input', function(e){
-  var q=clean(e.target.value);
-  var box=document.getElementById('searchResults');
-  if(!q){ box.innerHTML=""; render(''); return; }
-  var h=""; var n=0;
-  for(var i=0;i<DATA.length;i++){
-    var b=DATA[i];
-    if(clean(b.office).indexOf(q)!==-1 || clean(b.dist).indexOf(q)!==-1){
-      h+='<div class="result" onclick="selectBranch('+i+')"><b>'+b.office+'</b> - '+b.dist+' ('+b.prov+')</div>';
-      n++; if(n>=8) break;
-    }
-  }
-  box.innerHTML=h || '<div class="result">Kei bhetena</div>';
-  render(e.target.value);
-});
-try{ renderProvBtns(); render(''); } catch(e){ document.getElementById('error').innerText = "List error: " + e.message; }
-try{
-  if(typeof L === 'undefined'){ document.getElementById('error').innerText = "Leaflet load bhayena. Internet check garnus."; }
-  else { map = L.map('map').setView([28.2,84.0],7); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map); }
-} catch(e){ document.getElementById('error').innerText = "Map error: " + e.message; }
-</script>
-</body>
-</html>
+var DATA=[
+{prov:"Koshi",office:"Basantapur",manager:"Roshan Shrestha",email:"basantapur@imelifeinsurance.com",phone:"026-402126",mobile:"9801966626"},
+{prov:"Koshi",office:"Bhadrapur",manager:"Sushil Subedi",email:"Bhadrapur@imelifeinsurance.com",phone:"023-452536",mobile:"9801901536"},
+{prov:"Koshi",office:"Bhojpur",manager:"Ajay Kumar Rajbanshi",email:"Bhojpur@imelifeinsurance.com",phone:"029-420046",mobile:"9801914901"},
+{prov:"Koshi",office:"Biratchowk",manager:"Yam Nath Dahal",email:"Biratchowk@imelifeinsurance.com",phone:"021-547344",mobile:"9801966644"},
+{prov:"Koshi",office:"Biratnagar",manager:"Nirmala Subedi",email:"Biratnagar@imelifeinsurance.com",phone:"021-570037",mobile:""},
+{prov:"Koshi",office:"Birtamode",manager:"Keshav Kumar Poudel",email:"Birtamode@imelifeinsurance.com",phone:"023-536671",mobile:"9801966633"},
+{prov:"Koshi",office:"Budhabare",manager:"Rajesh Karki",email:"budhabare@imelifeinsurance.com",phone:"023-555508",mobile:"9801901567"},
+{prov:"Koshi",office:"Damak",manager:"Ngima Sherpa",email:"Damak@imelifeinsurance.com",phone:"023-571109",mobile:"9801966646"},
+{prov:"Koshi",office:"Dhankuta",manager:"Bishnu Bhakta Dawadi",email:"Dhankuta@imelifeinsurance.com",phone:"026-523466",mobile:"9801966631"},
+{prov:"Koshi",office:"Dharan",manager:"Nimendra Limbu",email:"Dharan@imelifeinsurance.com",phone:"025-535722",mobile:"9801966762"},
+{prov:"Koshi",office:"Diktel",manager:"Abindra Rai",email:"diktel@imelifeinsurance.com",phone:"036-420766",mobile:"9801914900"},
+{prov:"Koshi",office:"Duhabi",manager:"Amit Kumar Sardar",email:"duhabi@imelifeinsurance.com",phone:"025-542244",mobile:"9801966643"},
+{prov:"Koshi",office:"Gaighat",manager:"Krishna Prasad Ghimire",email:"gaighat@imelifeinsurance.com",phone:"035-422545",mobile:"9801901526"},
+{prov:"Koshi",office:"Gauradaha",manager:"Bhim Adhikari",email:"gauradaha@imelifeinsurance.com",phone:"023-480002",mobile:"9801966763"},
+{prov:"Koshi",office:"Ilam",manager:"Manges Khatri",email:"Ilam@imelifeinsurance.com",phone:"027-524759",mobile:"9801966765"},
+{prov:"Koshi",office:"Inaruwa",manager:"Nimesh Pokharel",email:"Inaruwa@imelifeinsurance.com",phone:"025-566597",mobile:"9801966789"},
+{prov:"Koshi",office:"Itahari",manager:"Bikash Shrestha",email:"Itahari@imelifeinsurance.com",phone:"025-585055",mobile:"9801901528"},
+{prov:"Koshi",office:"Jhumka",manager:"Nisha Kumari Chaudhary",email:"jhumka@imelifeinsurance.com",phone:"025-562456",mobile:"9801901529"},
+{prov:"Koshi",office:"Kakarbhitta",manager:"Hari Prasad Mishra",email:"Kakarbhitta@imelifeinsurance.com",phone:"023-567527",mobile:"9801900035"},
+{prov:"Koshi",office:"Katari",manager:"Raj Kumar Karki",email:"Katari@imelifeinsurance.com",phone:"035-450097",mobile:"9801901599"},
+{prov:"Koshi",office:"Khandbari",manager:"Kabindra Shrestha",email:"Khandbari@imelifeinsurance.com",phone:"029-562106",mobile:"9801914907"},
+{prov:"Koshi",office:"Okhaldhunga",manager:"",email:"Okhaldhunga@imelifeinsurance.com",phone:"037-590130",mobile:"9801966647"},
+{prov:"Koshi",office:"Pathari",manager:"Chandra Kumar Rai",email:"pathari@imelifeinsurance.com",phone:"021-556134",mobile:"9801914903"},
+{prov:"Koshi",office:"Phidim",manager:"Surya Gurung",email:"Phidim@imelifeinsurance.com",phone:"024-522037",mobile:"9801914906"},
+{prov:"Koshi",office:"Phikal",manager:"Niroj Thapa",email:"phikal@imelifeinsurance.com",phone:"027-590344",mobile:"9801966632"},
+{prov:"Koshi",office:"Surunga",manager:"Gayatri Prasad Adhikari",email:"Surunga@imelifeinsurance.com",phone:"023-552666",mobile:"9801966746"},
+{prov:"Koshi",office:"Taplejung",manager:"Gyanu Neupane",email:"Taplejung@imelifeinsurance.com",phone:"024-460036",mobile:"9801966638"},
+{prov:"Koshi",office:"Tarhara",manager:"Bijaya Khanal",email:"tarhara@imelifeinsurance.com",phone:"025-476707",mobile:"9801966639"},
+{prov:"Koshi",office:"Tehrathum",manager:"",email:"terahthum@imelifeinsurance.com",phone:"026-460038",mobile:"9801901555"},
+{prov:"Koshi",office:"Urlabari",manager:"Puskar Pokharel",email:"Urlabari@imelifeinsurance.com",phone:"021-542089",mobile:"9801901511"},
+{prov:"Madhesh",office:"Bardibas",manager:"",email:"bardibas@imelifeinsurance.com",phone:"044-550713, 044-590074",mobile:""},
+{prov:"Madhesh",office:"Birgunj",manager:"Shiv Kumar Das",email:"Birgunj@imelifeinsurance.com",phone:"051-533762",mobile:"9801901558"},
+{prov:"Madhesh",office:"Chandrapur",manager:"Sujana Shrestha",email:"chandrapur@imelifeinsurance.com",phone:"055-540447",mobile:"9801873165"},
+{prov:"Madhesh",office:"Gaur",manager:"Nitesh Gupta",email:"Gaur@imelifeinsurance.com",phone:"055-520718",mobile:"9801966751"},
+{prov:"Madhesh",office:"Harion",manager:"Rajesh Sah",email:"Harion@imelifeinsurance.com",phone:"046-530748",mobile:"9801901531"},
+{prov:"Madhesh",office:"Janakpur",manager:"Anil Kumar Mishra",email:"Janakpur@imelifeinsurance.com",phone:"041-420011",mobile:"9801901522"},
+{prov:"Madhesh",office:"Jeetpur",manager:"Anoj sah Kanu",email:"Jeetpur@imelifeinsurance.com",phone:"053-412024",mobile:"9801966603"},
+{prov:"Madhesh",office:"Kalaiya",manager:"Rajesh Kumar Singh Rajput",email:"Kalaiya@imelifeinsurance.com",phone:"053-550229",mobile:"9801914912"},
+{prov:"Madhesh",office:"Lahan",manager:"Rajeev Thakur",email:"Lahan@imelifeinsurance.com",phone:"033-565458",mobile:"9801901553"},
+{prov:"Madhesh",office:"Malangawa",manager:"Dharmanath Thakur",email:"malangawa@imelifeinsurance.com",phone:"046-521861",mobile:"9801966606"},
+{prov:"Madhesh",office:"Mirchaiya",manager:"Anil Kumar Sah",email:"mirchaiya@imelifeinsurance.com",phone:"033-550071",mobile:"9801873162"},
+{prov:"Madhesh",office:"Rajbiraj",manager:"Dinesh Kumar Chaudhary",email:"Rajbiraj@imelifeinsurance.com",phone:"031-531778",mobile:"9801901532"},
+{prov:"Madhesh",office:"Siraha",manager:"Manoj Kumar Basnet",email:"Siraha@imelifeinsurance.com",phone:"033-590050",mobile:"9801966743"},
+{prov:"Madhesh",office:"Garuda",manager:"Surendra Prasad Sah",email:"garuda@imelifeinsurance.com",phone:"055-590155",mobile:"9802594995"},
+{prov:"Madhesh",office:"Lalbandi",manager:"Sarita Kumari Katuwal",email:"lalbandi@imelifeinsurance.com",phone:"046-590714",mobile:"9801005632"},
+{prov:"Bagmati",office:"Banepa",manager:"Asmita Timalsina",email:"Banepa@imelifeinsurance.com",phone:"011-661563",mobile:"9801901574"},
+{prov:"Bagmati",office:"Baneswor",manager:"Dinesh Thapa",email:"baneswor@imelifeinsurance.com",phone:"01-4580459",mobile:"9801915699"},
+{prov:"Bagmati",office:"Bhaisepati",manager:"Nirmal Bista",email:"Bhaisepati@imelifeinsurance.com",phone:"01-5910347",mobile:"9801966611"},
+{prov:"Bagmati",office:"Bhaktapur",manager:"Pramila Khadka",email:"Bhaktapur@imelifeinsurance.com",phone:"01-6620181",mobile:"9801966601"},
+{prov:"Bagmati",office:"Chabahil",manager:"Ramila Gautam",email:"chabahil@imelifeinsurance.com",phone:"01-4593241",mobile:"9801966758"},
+{prov:"Bagmati",office:"Chanauli",manager:"Ajita Regmi",email:"chanauli@imelifeinsurance.com",phone:"056-596986",mobile:"9714525201"},
+{prov:"Bagmati",office:"Chapagaun",manager:"Kalpana Budhathoki Shahi",email:"chapagaun@imelifeinsurance.com",phone:"01-5923589",mobile:"9820734397"},
+{prov:"Bagmati",office:"Charikot",manager:"Rukmani Shiwakoti",email:"Charikot@imelifeinsurance.com",phone:"049-421508",mobile:"9801966645"},
+{prov:"Bagmati",office:"Dhading",manager:"",email:"Dhading@imelifeinsurance.com",phone:"010-590087",mobile:""},
+{prov:"Bagmati",office:"Gatthaghar",manager:"Sagar Katuwal",email:"Gatthaghar@imelifeinsurance.com",phone:"01-6638350",mobile:"9801901527"},
+{prov:"Bagmati",office:"Gaushala",manager:"",email:"gaushala@imelifeinsurance.com",phone:"01-5928224",mobile:"9802397334"},
+{prov:"Bagmati",office:"Gongabu",manager:"Himal Shiwakoti",email:"Gongabu@imelifeinsurance.com",phone:"01-4953243",mobile:"9801966621"},
+{prov:"Bagmati",office:"Hakimchowk",manager:"Alisha Oli",email:"hakimchowk@imelifeinsurance.com",phone:"05-6493041",mobile:"9801966619"},
+{prov:"Bagmati",office:"Hetauda",manager:"Mangal Pratap Baniya",email:"Hetauda@imelifeinsurance.com",phone:"057-524908",mobile:"9801914913"},
+{prov:"Bagmati",office:"Imadol",manager:"Nikesh Maharjan",email:"Imadol@imelifeinsurance.com",phone:"01-5200016",mobile:"9801914914"},
+{prov:"Bagmati",office:"Kalanki",manager:"Kapil Prasad Bhusal",email:"Kalanki@imelifeinsurance.com",phone:"01-5224639",mobile:"9801873164"},
+{prov:"Bagmati",office:"Kirtipur",manager:"Samikshya Aryal",email:"kirtipur@imelifeinsurance.com",phone:"01-5347374",mobile:"9802345315"},
+{prov:"Bagmati",office:"Kumaripati",manager:"Sonu Bista",email:"kumaripati@imelifeinsurance.com",phone:"01-5423945",mobile:"9801901516"},
+{prov:"Bagmati",office:"Maharajgunj",manager:"Kabir Man Napit",email:"Maharajgunj@imelifeinsurance.com",phone:"01-5909651",mobile:"9801915696"},
+{prov:"Bagmati",office:"Manthali",manager:"Pramila Karki Subedi",email:"ramechhap@imelifeinsurance.com",phone:"048-590021",mobile:"9801915887"},
+{prov:"Bagmati",office:"Naagpokhari",manager:"Sumit Bhatta",email:"Kathmandu@imelifeinsurance.com",phone:"01-5907670",mobile:"9801901538"},
+{prov:"Bagmati",office:"Narayanghat",manager:"Roshani Bhandari",email:"Narayanghat@imelifeinsurance.com",phone:"056-595363",mobile:"9801914909"},
+{prov:"Bagmati",office:"Nepaltar",manager:"Asim Gnyawali",email:"Nepaltar@imelifeinsurance.com",phone:"01-4980773",mobile:"9801901775"},
+{prov:"Bagmati",office:"New Road",manager:"Prakash Joshi",email:"newroad@imelifeinsurance.com",phone:"01-5913128",mobile:"9820734406"},
+{prov:"Bagmati",office:"Nuwakot",manager:"",email:"Nuwakot@imelifeinsurance.com",phone:"010-560943",mobile:"9801915723"},
+{prov:"Bagmati",office:"Panauti",manager:"Juna Ghimire",email:"panauti@imelifeinsurance.com",phone:"011-440565",mobile:"9801966625"},
+{prov:"Bagmati",office:"Pepsicola",manager:"Neeta Kumari Dhungel",email:"Pepsicola@imelifeinsurance.com",phone:"01-4992308",mobile:"9801900022"},
+{prov:"Bagmati",office:"Rampur, Chitwan",manager:"Siman Ghale",email:"rampurchitwan@imelifeinsurance.com",phone:"056-593651",mobile:"9801599286"},
+{prov:"Bagmati",office:"Sindhuli",manager:"Rama Kumari Dulal (Adhikari)",email:"Sindhuli@imelifeinsurance.com",phone:"047-590467",mobile:"9802399854"},
+{prov:"Bagmati",office:"Swayambhu",manager:"Mathura Bhattarai",email:"swayambhu@imelifeinsurance.com",phone:"01-5314005",mobile:"9801901517"},
+{prov:"Bagmati",office:"Tahachal",manager:"Anita Acharya Subedi",email:"tahachal@imelifeinsurance.com",phone:"01-5314025",mobile:"9820734409"},
+{prov:"Bagmati",office
