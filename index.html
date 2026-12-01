@@ -6,55 +6,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>
-  body{margin:0;font-family:Arial} #map{height:100vh;width:100%}
-  .info{padding:10px;background:white;border-radius:8px;box-shadow:0 0 10px #888;max-width:260px}
-  .info h3{margin:0 0 5px} .legend{padding:8px;background:white;border-radius:8px}
-</style>
+<style>body{margin:0;font-family:Arial} #map{height:100vh;width:100%}</style>
 </head>
 <body>
 <div id="map"></div>
 <script>
-// ===== YAHAN TAPAIKO BRANCH LIST HALNUS =====
-// District ko naam EXACT milnu parcha: Kathmandu, Lalitpur, Kaski, Chitwan...
 const BRANCHES = {
-  "Kathmandu": { name: "Putalisadak Branch", address: "Putalisadak, Kathmandu", phone: "01-4444444", manager: "Ram Sharma" },
-  "Lalitpur": { name: "Pulchowk Branch", address: "Pulchowk, Lalitpur", phone: "01-5555555", manager: "Sita Rai" },
-  "Kaski": { name: "Lakeside Branch", address: "Lakeside, Pokhara", phone: "061-666666", manager: "Hari Gurung" },
-  "Chitwan": { name: "Bharatpur Branch", address: "Bharatpur, Chitwan", phone: "056-777777", manager: "Gita Thapa" },
-  "Morang": { name: "Biratnagar Branch", address: "Biratnagar, Morang", phone: "021-888888", manager: "Bikash Limbu" },
-  // Yaha thapdai janus: "Jhapa": { name:"...", address:"...", phone:"...", manager:"..." },
+  "kathmandu": { name: "Putalisadak Branch", address: "Putalisadak, Kathmandu", phone: "01-4444444", manager: "Ram Sharma" },
+  "lalitpur": { name: "Pulchowk Branch", address: "Pulchowk, Lalitpur", phone: "01-5555555", manager: "Sita Rai" },
+  "kaski": { name: "Lakeside Branch", address: "Lakeside, Pokhara", phone: "061-666666", manager: "Hari Gurung" },
+  "chitwan": { name: "Bharatpur Branch", address: "Bharatpur, Chitwan", phone: "056-777777", manager: "Gita Thapa" },
+  "morang": { name: "Biratnagar Branch", address: "Biratnagar, Morang", phone: "021-888888", manager: "Bikash Limbu" },
 };
+
+function cleanName(n){ return String(n||"").toLowerCase().trim(); }
+function getDistrict(props){
+  // GeoJSON ma j naam bhaye pani khojne
+  return props.DISTRICT || props.District || props.district || props.DISTRICTNAME || props.name || props.NAME || "Unknown";
+}
 
 var map = L.map('map').setView([28.2, 84.0], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
-function style(feature){
-  let d = feature.properties.DISTRICT || feature.properties.district || feature.properties.name;
-  let has = BRANCHES[d];
-  return { fillColor: has ? '#16a34a' : '#e5e7eb', weight: 1, color: 'white', fillOpacity: 0.8 };
+function style(f){
+  let d = cleanName(getDistrict(f.properties));
+  return { fillColor: BRANCHES[d] ? '#16a34a' : '#e5e7eb', weight: 1, color: 'white', fillOpacity: 0.85 };
 }
-
-function onEach(feature, layer){
-  let d = feature.properties.DISTRICT || feature.properties.district || feature.properties.name;
+function onEach(f, layer){
+  let raw = getDistrict(f.properties);
+  let d = cleanName(raw);
   let b = BRANCHES[d];
-  // HOVER ma dekhaune
-  layer.bindTooltip(b ? `<b>${d}</b><br>🏦 ${b.name}` : `<b>${d}</b><br>No Branch`, {sticky:true});
-  // CLICK garda dekhaune
+  layer.bindTooltip(b ? `<b>${raw}</b><br>🏦 ${b.name}` : `<b>${raw}</b><br>No Branch`, {sticky:true});
   if(b){
-    layer.bindPopup(`<div class="info"><h3>${b.name}</h3><b>District:</b> ${d}<br><b>Address:</b> ${b.address}<br><b>Phone:</b> ${b.phone}<br><b>Manager:</b> ${b.manager}</div>`);
+    layer.bindPopup(`<b>${b.name}</b><br>District: ${raw}<br>Address: ${b.address}<br>Phone: ${b.phone}<br>Manager: ${b.manager}`);
   } else {
-    layer.bindPopup(`<div class="info"><h3>${d}</h3>No branch yet</div>`);
+    layer.bindPopup(`<b>${raw}</b><br>No branch yet`);
   }
   layer.on({ mouseover: e=> e.target.setStyle({fillOpacity:1, weight:2}), mouseout: e=> geojson.resetStyle(e.target) });
 }
-
 var geojson;
 fetch('https://raw.githubusercontent.com/mesaugat/nepal-geojson/master/nepal-districts.geojson')
 .then(r=>r.json()).then(data=>{
   geojson = L.geoJSON(data, {style: style, onEachFeature: onEach}).addTo(map);
   map.fitBounds(geojson.getBounds());
-}).catch(()=> alert('Internet chahinchha, GeoJSON load bhaena'));
+});
 </script>
 </body>
 </html>
