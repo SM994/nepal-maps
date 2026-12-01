@@ -1,55 +1,153 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Nepal Branch Map</title>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IME Life - Branch Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>body{margin:0;font-family:Arial} #map{height:100vh;width:100%}</style>
+<style>
+body{margin:0;font-family:Arial;display:flex}
+#sidebar{width:360px;height:100vh;overflow:auto;padding:14px;background:#fff;border-right:1px solid #ddd;box-sizing:border-box}
+#map{flex:1;height:100vh;position:relative}
+#searchBox{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;width:92%;max-width:480px;background:white;padding:8px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#searchBox input{width:100%;padding:11px;font-size:16px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;outline:none}
+#searchResults{max-height:280px;overflow:auto;margin-top:6px}
+.result{padding:10px;border-bottom:1px solid #eee;cursor:pointer}
+.result:hover{background:#fff3f0}
+.result b{color:#d62300}
+#sideSearch{width:100%;padding:10px;font-size:15px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:8px 0}
+.item{padding:10px;border-bottom:1px solid #eee;cursor:pointer}
+.item:hover{background:#f9f9f9}
+.has{color:#0a7a2e;font-weight:bold}
+.card{border:1px solid #eee;padding:10px;margin:8px 0;border-radius:10px;background:#fffaf8}
+.tag{display:inline-block;background:#d62300;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px}
+.clearBtn{background:#333;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+</style>
 </head>
 <body>
-<div id="map"></div>
+<div id="sidebar">
+<h2 style="color:#d62300;margin:0">IME Life Insurance</h2>
+<p style="margin:4px 0;color:#666">Branch Map • Source: imelifeinsurance.com</p>
+<input id="sideSearch" placeholder="🔍 District / Branch / Manager khojnus...">
+<p><b id="total"></b></p>
+<div id="list"></div>
+</div>
+
+<div id="map">
+  <div id="searchBox">
+    <input id="mapSearch" placeholder="🔍 Search: Kathmandu / Birtamode / Sushil...">
+    <div id="searchResults"></div>
+  </div>
+</div>
+
 <script>
-const BRANCHES = {
-  "kathmandu": { name: "Putalisadak Branch", address: "Putalisadak, Kathmandu", phone: "01-4444444", manager: "Ram Sharma" },
-  "lalitpur": { name: "Pulchowk Branch", address: "Pulchowk, Lalitpur", phone: "01-5555555", manager: "Sita Rai" },
-  "kaski": { name: "Lakeside Branch", address: "Lakeside, Pokhara", phone: "061-666666", manager: "Hari Gurung" },
-  "chitwan": { name: "Bharatpur Branch", address: "Bharatpur, Chitwan", phone: "056-777777", manager: "Gita Thapa" },
-  "morang": { name: "Biratnagar Branch", address: "Biratnagar, Morang", phone: "021-888888", manager: "Bikash Limbu" },
+const IME = {
+ "jhapa": [
+   {office:"Bhadrapur", manager:"Sushil Subedi", phone:"023-452536", mobile:"9801901536", email:"Bhadrapur@imelifeinsurance.com"},
+   {office:"Birtamode", manager:"Keshav Kumar Poudel", phone:"023-536671", mobile:"9801966633", email:"Birtamode@imelifeinsurance.com"},
+   {office:"Damak", manager:"Ngima Sherpa", phone:"023-571109", mobile:"9801966646", email:"Damak@imelifeinsurance.com"},
+   {office:"Budhabare", manager:"Rajesh Karki", phone:"023-555508", mobile:"9801901567", email:"budhabare@imelifeinsurance.com"},
+   {office:"Gauradaha", manager:"Bhim Adhikari", phone:"023-480002", mobile:"9801966763", email:"gauradaha@imelifeinsurance.com"}
+ ],
+ "terhathum": [{office:"Basantapur", manager:"Roshan Shrestha", phone:"026-402126", mobile:"9801966626", email:"basantapur@imelifeinsurance.com"}],
+ "bhojpur": [{office:"Bhojpur", manager:"Ajay Kumar Rajbanshi", phone:"029-420046", mobile:"9801914901", email:"Bhojpur@imelifeinsurance.com"}],
+ "morang": [
+   {office:"Biratnagar", manager:"Nirmala Subedi", phone:"021-570037", mobile:"", email:"Biratnagar@imelifeinsurance.com"},
+   {office:"Biratchowk", manager:"Yam Nath Dahal", phone:"021-547344", mobile:"9801966644", email:"Biratchowk@imelifeinsurance.com"}
+ ],
+ "dhankuta": [{office:"Dhankuta", manager:"Bishnu Bhakta Dawadi", phone:"026-523466", mobile:"9801966631", email:"Dhankuta@imelifeinsurance.com"}],
+ "sunsari": [
+   {office:"Dharan", manager:"Nimendra Limbu", phone:"025-535722", mobile:"9801966762", email:"Dharan@imelifeinsurance.com"},
+   {office:"Duhabi", manager:"Amit Kumar Sardar", phone:"025-542244", mobile:"9801966643", email:"duhabi@imelifeinsurance.com"},
+   {office:"Itahari", manager:"Bikash Shrestha", phone:"025-585055", mobile:"9801901528", email:"Itahari@imelifeinsurance.com"},
+   {office:"Inaruwa", manager:"Nimesh Pokharel", phone:"025-566597", mobile:"9801966789", email:"Inaruwa@imelifeinsurance.com"},
+   {office:"Jhumka", manager:"Nisha Kumari Chaudhary", phone:"025-562456", mobile:"9801901529", email:"jhumka@imelifeinsurance.com"}
+ ],
+ "khotang": [{office:"Diktel", manager:"Abindra Rai", phone:"036-420766", mobile:"9801914900", email:"diktel@imelifeinsurance.com"}],
+ "udayapur": [{office:"Gaighat", manager:"Krishna Prasad Ghimire", phone:"035-422545", mobile:"9801901526", email:"gaighat@imelifeinsurance.com"}],
+ "ilam": [{office:"Ilam", manager:"Manges Khatri", phone:"027-524759", mobile:"9801966765", email:"Ilam@imelifeinsurance.com"}],
+ "kathmandu": [
+   {office:"Maharajgunj", manager:"Kabir Man Napit", phone:"01-5909651", mobile:"9801915696", email:"Maharajgunj@imelifeinsurance.com"},
+   {office:"Naagpokhari", manager:"Sumit Bhatta", phone:"01-5907670", mobile:"9801901538", email:"Kathmandu@imelifeinsurance.com"}
+ ],
+ "ramechhap": [{office:"Manthali", manager:"Pramila Karki Subedi", phone:"048-590021", mobile:"9801915887", email:"ramechhap@imelifeinsurance.com"}]
 };
 
-function cleanName(n){ return String(n||"").toLowerCase().trim(); }
-function getDistrict(props){
-  // GeoJSON ma j naam bhaye pani khojne
-  return props.DISTRICT || props.District || props.district || props.DISTRICTNAME || props.name || props.NAME || "Unknown";
-}
+function clean(s){return String(s||"").toLowerCase().trim()}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function getD(p){return p.DISTRICT||p.District||p.district||p.NAME||p.name||""}
 
-var map = L.map('map').setView([28.2, 84.0], 7);
+var map = L.map('map').setView([28.2,84.0],7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+var geojson, layersByDistrict={};
 
-function style(f){
-  let d = cleanName(getDistrict(f.properties));
-  return { fillColor: BRANCHES[d] ? '#16a34a' : '#e5e7eb', weight: 1, color: 'white', fillOpacity: 0.85 };
+function style(f){let d=clean(getD(f.properties)); return {fillColor: IME[d] ? '#d62300' : '#e5e7eb', weight:1, color:'white', fillOpacity:0.85}}
+function onEach(f,layer){
+  let raw=getD(f.properties), d=clean(raw), b=IME[d];
+  layersByDistrict[d]=layer;
+  layer.bindTooltip(b? `<b>${raw}</b><br>🏦 ${b.length} IME Branch` : `<b>${raw}</b><br>No Branch`,{sticky:true});
+  layer.on('click', ()=> showDistrict(raw));
+  layer.on({mouseover:e=>e.target.setStyle({fillOpacity:1,weight:2}),mouseout:e=>geojson.resetStyle(e.target)});
 }
-function onEach(f, layer){
-  let raw = getDistrict(f.properties);
-  let d = cleanName(raw);
-  let b = BRANCHES[d];
-  layer.bindTooltip(b ? `<b>${raw}</b><br>🏦 ${b.name}` : `<b>${raw}</b><br>No Branch`, {sticky:true});
-  if(b){
-    layer.bindPopup(`<b>${b.name}</b><br>District: ${raw}<br>Address: ${b.address}<br>Phone: ${b.phone}<br>Manager: ${b.manager}`);
-  } else {
-    layer.bindPopup(`<b>${raw}</b><br>No branch yet`);
-  }
-  layer.on({ mouseover: e=> e.target.setStyle({fillOpacity:1, weight:2}), mouseout: e=> geojson.resetStyle(e.target) });
-}
-var geojson;
-fetch('https://raw.githubusercontent.com/mesaugat/nepal-geojson/master/nepal-districts.geojson')
-.then(r=>r.json()).then(data=>{
-  geojson = L.geoJSON(data, {style: style, onEachFeature: onEach}).addTo(map);
-  map.fitBounds(geojson.getBounds());
+fetch('https://raw.githubusercontent.com/mesaugat/nepal-geojson/master/nepal-districts.geojson').then(r=>r.json()).then(data=>{
+  geojson=L.geoJSON(data,{style:style,onEachFeature:onEach}).addTo(map); map.fitBounds(geojson.getBounds());
 });
+
+function showDistrict(district){
+  let d=clean(district); let branches=IME[d];
+  let html = `<h3 style="text-transform:capitalize">${district} <span class="tag">${branches?branches.length+' Branch':''}</span></h3>`;
+  if(!branches){ html+=`<p>No IME Life branch listed yet</p>`; }
+  else { branches.forEach(b=>{ html+=`<div class="card"><b>${b.office} Branch</b><br>Manager: ${b.manager}<br>📞 ${b.phone} ${b.mobile? ' / '+b.mobile : ''}<br>✉️ ${b.email}</div>` }) }
+  html+=`<br><button class="clearBtn" onclick="render('');document.getElementById('sideSearch').value=''">← Sabai List Herne</button>`;
+  document.getElementById('list').innerHTML = html;
+  // Map ma tyo district highlight garne
+  if(layersByDistrict[d]){
+    map.fitBounds(layersByDistrict[d].getBounds());
+    layersByDistrict[d].openPopup();
+  }
+  document.getElementById('searchResults').innerHTML="";
+  document.getElementById('mapSearch').value = district;
+}
+
+function render(filter=""){
+  let q=clean(filter); let html=""; let total=0;
+  Object.keys(IME).forEach(dist=>{
+    let branches=IME[dist]; total+=branches.length;
+    if(q && !(dist.includes(q) || branches.some(b=> clean(b.office).includes(q) || clean(b.manager).includes(q) || clean(b.phone).includes(q)))) return;
+    html+=`<div class="item" onclick="showDistrict('${dist}')"><b style="text-transform:capitalize">${dist}</b> - <span class="has">${branches.length} branch</span><br><small>${branches.map(b=>b.office).join(', ')}</small></div>`;
+  });
+  document.getElementById('total').innerText = `Total IME Branches (yo list ma): ${total}`;
+  document.getElementById('list').innerHTML = html || "<p>Kei bhetena. Arko naam le khojnus.</p>";
+}
+
+// Map mathi ko search - live suggestion
+document.getElementById('mapSearch').addEventListener('input', e=>{
+  let q=clean(e.target.value);
+  let box=document.getElementById('searchResults');
+  if(!q){ box.innerHTML=""; render(''); return; }
+  let results=[];
+  Object.keys(IME).forEach(dist=>{
+    IME[dist].forEach(b=>{
+      if(dist.includes(q) || clean(b.office).includes(q) || clean(b.manager).includes(q)){
+        results.push({dist, b});
+      }
+    });
+  });
+  box.innerHTML = results.slice(0,8).map(r=>`<div class="result" onclick="showDistrict('${r.dist}')"><b>${r.b.office}</b> - ${cap(r.dist)}<br><small>Manager: ${r.b.manager} • ${r.b.phone}</small></div>`).join('') || `<div class="result">Kei bhetena</div>`;
+  render(e.target.value);
+});
+
+// Side ko search
+document.getElementById('sideSearch').addEventListener('input', e=> render(e.target.value));
+
+// Enter thichda pahilo result kholne
+document.getElementById('mapSearch').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    let first=document.querySelector('.result');
+    if(first) first.click();
+  }
+});
+render('');
 </script>
 </body>
 </html>
