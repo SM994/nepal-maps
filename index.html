@@ -2,29 +2,27 @@
 <html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IME Life - 156 Branches</title>
+<title>IME Life - 156 Branches - Nepal Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{margin:0;font-family:Arial;display:flex}
-#s{width:380px;height:100vh;overflow:auto;padding:12px;background:#fff;box-sizing:border-box;flex-shrink:0}
+#s{width:380px;height:100vh;overflow:auto;padding:12px;background:#fff;box-sizing:border-box;transition:0.3s}
 #s.hide{width:0;padding:0;overflow:hidden}
-#m{flex:1;height:100vh}
-#toggle{position:fixed;top:12px;left:12px;z-index:9999 !important;background:#d62300;color:#fff;border:2px solid #fff;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);display:block !important}
+#m{flex:1;height:100vh;position:relative}
+#toggle{position:absolute;top:12px;left:12px;z-index:1000;background:#d62300;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .it{padding:10px;border:1px solid #eee;border-radius:10px;margin:6px 0;cursor:pointer}
 .it.on{border:2px solid #d62300;background:#fff0ed}
 .b{border:1px solid #d62300;background:#fff;color:#d62300;padding:6px 10px;border-radius:20px;margin:2px;cursor:pointer}
 .b.on{background:#d62300;color:#fff}
 .tag{background:#d62300;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px}
 input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:6px 0}
+@media(max-width:800px){#s{position:absolute;z-index:999;box-shadow:0 0 20px rgba(0,0,0,.3)}#s.hide{width:0}}
 </style>
 </head>
 <body>
-<!-- TOGGLE BUTTON - MAP BAHIRA, SABAIBHANDA MATHI -->
-<button id="toggle" onclick="toggleSide()">☰</button>
-
 <div id="s"><h2 style="color:#d62300;margin:0">IME Life Insurance</h2><p>156 Branches - Nepal Only</p><div id="btns"></div><input id="ss" placeholder="Search Branch..."><p><b id="tot"></b></p><div id="det"></div><div id="list"></div></div>
-<div id="m"></div>
+<div id="m"><button id="toggle" onclick="toggleSide()" title="List Lukau / Dekhau">☰</button></div>
 <script>
 var D=[
 ["Koshi","Basantapur","Roshan Shrestha","026-402126","9801966626","basantapur@imelifeinsurance.com",26.95,87.35],
@@ -85,4 +83,133 @@ var D=[
 ["Bagmati","Gaushala","","01-5928224","9802397334","gaushala@imelifeinsurance.com",27.70,85.35],
 ["Bagmati","Gongabu","Himal Shiwakoti","01-4953243","9801966621","Gongabu@imelifeinsurance.com",27.75,85.30],
 ["Bagmati","Hakimchowk","Alisha Oli","05-6493041","9801966619","hakimchowk@imelifeinsurance.com",27.65,84.45],
-["Bagmati","Hetauda","Mangal Pratap Baniya","057-524908","9801914913","Hetauda@imelifeinsurance.com",27.45,85.
+["Bagmati","Hetauda","Mangal Pratap Baniya","057-524908","9801914913","Hetauda@imelifeinsurance.com",27.45,85.05],
+["Bagmati","Imadol","Nikesh Maharjan","01-5200016","9801914914","Imadol@imelifeinsurance.com",27.65,85.35],
+["Bagmati","Kalanki","Kapil Prasad Bhusal","01-5224639","9801873164","Kalanki@imelifeinsurance.com",27.70,85.25],
+["Bagmati","Kirtipur","Samikshya Aryal","01-5347374","9802345315","kirtipur@imelifeinsurance.com",27.65,85.30],
+["Bagmati","Kumaripati","Sonu Bista","01-5423945","9801901516","kumaripati@imelifeinsurance.com",27.65,85.32],
+["Bagmati","Maharajgunj","Kabir Man Napit","01-5909651","9801915696","Maharajgunj@imelifeinsurance.com",27.75,85.32],
+["Bagmati","Manthali","Pramila Karki Subedi","048-590021","9801915887","ramechhap@imelifeinsurance.com",27.35,86.05],
+["Bagmati","Naagpokhari","Sumit Bhatta","01-5907670","9801901538","Kathmandu@imelifeinsurance.com",27.72,85.32],
+["Bagmati","Narayanghat","Roshani Bhandari","056-595363","9801914909","Narayanghat@imelifeinsurance.com",27.65,84.45],
+["Bagmati","Nepaltar","Asim Gnyawali","01-4980773","9801901775","Nepaltar@imelifeinsurance.com",27.75,85.30],
+["Bagmati","New Road","Prakash Joshi","01-5913128","9820734406","newroad@imelifeinsurance.com",27.70,85.30],
+["Bagmati","Nuwakot","","010-560943","9801915723","Nuwakot@imelifeinsurance.com",27.90,85.15],
+["Bagmati","Panauti","Juna Ghimire","011-440565","9801966625","panauti@imelifeinsurance.com",27.60,85.50],
+["Bagmati","Pepsicola","Neeta Kumari Dhungel","01-4992308","9801900022","Pepsicola@imelifeinsurance.com",27.68,85.35],
+["Bagmati","Rampur Chitwan","Siman Ghale","056-593651","9801599286","rampurchitwan@imelifeinsurance.com",27.60,84.35],
+["Bagmati","Sindhuli","Rama Kumari Dulal","047-590467","9802399854","Sindhuli@imelifeinsurance.com",27.25,85.95],
+["Bagmati","Swayambhu","Mathura Bhattarai","01-5314005","9801901517","swayambhu@imelifeinsurance.com",27.72,85.28],
+["Bagmati","Tahachal","Anita Acharya Subedi","01-5314025","9820734409","tahachal@imelifeinsurance.com",27.70,85.28],
+["Bagmati","Tandi","Manisha Lamichhane","056-494313","9801966767","Tandi@imelifeinsurance.com",27.60,84.55],
+["Bagmati","Tokha","","01-5110454","9801966600","Tokha@imelifeinsurance.com",27.78,85.32],
+["Gandaki","Abukhaireni","Mahendra Shankhi","065-540157","9801901597","abukhaireni@imelifeinsurance.com",27.95,84.55],
+["Gandaki","Baglung","Indra Sharma Sapkota","068-522466","9801901563","Baglung@imelifeinsurance.com",28.25,83.60],
+["Gandaki","Beni","Amrit Sharma","069-521333","9801966768","beni@imelifeinsurance.com",28.35,83.55],
+["Gandaki","Besisahar","Shanti Shrestha","066-521415","9801901778","Besisahar@imelifeinsurance.com",28.25,84.35],
+["Gandaki","Bhimad","Sandip Gurung","065-572481","9801901564","Bhimad@imelifeinsurance.com",27.95,84.15],
+["Gandaki","Birauta","Bala Krishna Lamichhane","061-450625","9802853778","birauta@imelifeinsurance.com",28.20,83.95],
+["Gandaki","Chauthe","Udip Pariyar","061-545476","9802853249","chauthe@imelifeinsurance.com",28.20,83.95],
+["Gandaki","Damauli","Kamal Joshi","065-565735","9801966614","damauli@imelifeinsurance.com",27.95,84.25],
+["Gandaki","Dulegauda","Santosh Parajuli","065-414496","9801900034","Dulegauda@imelifeinsurance.com",27.95,84.25],
+["Gandaki","Gaidakot","Muskan Pandey","078501833","9801900046","gaidakot@imelifeinsurance.com",27.70,84.40],
+["Gandaki","Galkot","Sarita Khadka Thapa","068-412178","9802399855","galkot@imelifeinsurance.com",28.20,83.45],
+["Gandaki","Gorkha","Ujjawal wagle","064-590012","9801915892","gorkha@imelifeinsurance.com",28.00,84.65],
+["Gandaki","Hemja","Krishna Prasad Poudel","061-590213","9802853363","hemja@imelifeinsurance.com",28.25,83.85],
+["Gandaki","Kawasoti","Navraj Adhikari","078-540498","9801901565","Kawasoti@imelifeinsurance.com",27.60,84.15],
+["Gandaki","Kusma","Tilak Ram Lamichhane","067-420152","9801901594","Kusma@imelifeinsurance.com",28.20,83.65],
+["Gandaki","Lekhnath","Sujan Subedi","061-564425","9801919263","Lekhnath@imelifeinsurance.com",28.15,84.00],
+["Gandaki","Palungtar","Pooja Lama","064-400043","9801915695","Palungtar@imelifeinsurance.com",28.05,84.50],
+["Gandaki","Pokhara","Sujata Dhungana","061-553556","9802853364","Pokhara@imelifeinsurance.com",28.20,83.95],
+["Gandaki","Sotipasal","Suchana GC Thapa","9801901779","9801901779","Sotipasal@imelifeinsurance.com",28.20,83.95],
+["Gandaki","Sundar Bazar","Prakash Nepali","066-402198","9801873129","sundarbazar@imelifeinsurance.com",28.15,84.35],
+["Gandaki","Waling","Rajan Subedi","063-441156","9801901593","Waling@imelifeinsurance.com",28.05,83.75],
+["Lumbini","Bansgadhi","Bhim Kumari Sharma Jaisi","084-590560","9801966623","Bansgadhi@imelifeinsurance.com",28.35,81.55],
+["Lumbini","Bardaghat","","078-591200","9820734405","Bardaghat@imelifeinsurance.com",27.55,83.75],
+["Lumbini","Bhairahawa","Saroj Thakuri","071-571872","9801901557","Bhairahawa@imelifeinsurance.com",27.50,83.45],
+["Lumbini","Bhalubang","","082-415228","9801966773","Bhalubang@imelifeinsurance.com",28.05,82.75],
+["Lumbini","Bhurigaun","Mina Rijal","084-403173","9801901592","bhurigaun@imelifeinsurance.com",28.30,81.55],
+["Lumbini","Butwal","Bimal Chhantel","071-438382","9801919261","Butwal@imelifeinsurance.com",27.70,83.45],
+["Lumbini","Chandrauta","Basundhara Acharya","076-540726","9801966636","Chandrauta@imelifeinsurance.com",27.70,83.05],
+["Lumbini","Devdaha","Pooja Bashyal","071-577171","9801966750","Devdaha@imelifeinsurance.com",27.65,83.55],
+["Lumbini","Dang","Nishesh Adhikari","082-563897","9801966742","dang@imelifeinsurance.com",28.05,82.35],
+["Lumbini","Gulariya","Ram Bahadur Pariyar","084-420608","9801901562","Gulariya@imelifeinsurance.com",28.35,81.35],
+["Lumbini","Gulmi","","079-520947","9801966622","Gulmi@imelifeinsurance.com",28.05,83.25],
+["Lumbini","Jitpur","","076-550419","9801901573","Jitpur@imelifeinsurance.com",27.65,83.65],
+["Lumbini","Kohalpur","Nanda Bahadur Shahi","081-541589","9801966628","Kohalpur@imelifeinsurance.com",28.15,81.65],
+["Lumbini","Lamahi","Khadag Sen Oli","082-540869","9801915721","lamahi@imelifeinsurance.com",28.00,82.35],
+["Lumbini","Manigram","Kusum Gautam","071-561601","9801966602","Manigram@imelifeinsurance.com",27.60,83.45],
+["Lumbini","Murgiya","Narayan Gautam","071-440057","9801914902","Murgiya@imelifeinsurance.com",27.60,83.45],
+["Lumbini","Nepalgunj","Chhatra Prasad Jaishi","081-531636","9801901518","Nepalgunj@imelifeinsurance.com",28.05,81.60],
+["Lumbini","Palpa","Nabin Kumar Kaphle","075-522360","9801901556","Palpa@imelifeinsurance.com",27.85,83.55],
+["Lumbini","Parasi","Ramesh Nepali","078-520123","9801901566","Parasi@imelifeinsurance.com",27.55,83.65],
+["Lumbini","Pyuthan","Tirtha Raj Pokhrel","086-460373","9801901586","Pyuthan@imelifeinsurance.com",28.05,82.85],
+["Lumbini","Rajapur","Arjun Chaudhary","084-460049","9801966748","rajapur@imelifeinsurance.com",28.45,81.15],
+["Lumbini","Rampur Palpa","Tilak Saru","075-590262","9801919262","Rampur@imelifeinsurance.com",27.85,83.55],
+["Lumbini","Raptisonari","Meghraj Upadhyaya","","9801966740","raptisonari@imelifeinsurance.com",28.05,81.65],
+["Lumbini","Rolpa","Lokendra Bahadur Thapa","086-594009","9801966753","Rolpa@imelifeinsurance.com",28.35,82.65],
+["Lumbini","Sandhikharka","Namaraj Bhusal","077-420919","9801966760","sandikharka@imelifeinsurance.com",27.95,83.15],
+["Lumbini","Taulihawa","Mira Ahir Yadav","-","9820734398","Taulihawa@imelifeinsurance.com",27.55,83.05],
+["Lumbini","Tulsipur","Sharmila Ranabhat","082-520156","9801966642","Tulsipur@imelifeinsurance.com",28.15,82.30],
+["Lumbini","Traffic Chowk","Sulochana Gyawali","071-537224","9802399780","trafficchowk@imelifeinsurance.com",27.70,83.45],
+["Lumbini","Sunwal","Hem Raj Gurung","078-591021","9705694204","sunwal@imelifeinsurance.com",27.60,83.65],
+["Karnali","Dailekh","Karna Bahadur Bisunkhe","089-410161","9801914910","Dailekh@imelifeinsurance.com",28.85,81.75],
+["Karnali","Jajarkot","Kamala Rawal","089-430062","9801901585","Jajarkot@imelifeinsurance.com",28.75,82.15],
+["Karnali","Jumla","Padam Raj Pandey","087-520604","9863163725","Jumla@imelifeinsurance.com",29.25,82.15],
+["Karnali","Manma","Upendra Simkhada","087-592444","9802399856","manma@imelifeinsurance.com",29.15,81.85],
+["Karnali","Mehelkuna","Rajan Kumar R.C.","083-410115","9801966769","Mehelkuna@imelifeinsurance.com",28.85,81.95],
+["Karnali","Mugu","Satal Singh Singh","087-460356","9864363340","Mugu@imelifeinsurance.com",29.55,82.05],
+["Karnali","Salyan","Lata Oli Bhandari","088-400240","9801966766","Salyan@imelifeinsurance.com",28.35,82.15],
+["Karnali","Surkhet","Bisnaraj Sanjyal","083-520566","9801901590","Surkhet@imelifeinsurance.com",28.60,81.65],
+["Karnali","West Rukum","Yamuna Pun","088-530017","9801873127","westrukum@imelifeinsurance.com",28.65,82.45],
+["Sudurpaschim","Achham","Sisham Khadka","097-620121","9801966624","Achham@imelifeinsurance.com",29.05,81.25],
+["Sudurpaschim","Attariya","Laxman Mahata","091-550794","9801901598","Attariya@imelifeinsurance.com",28.85,80.55],
+["Sudurpaschim","Baitadi","Ram Datt Joshi","095-520630","9801966754","Baitadi@imelifeinsurance.com",29.55,80.45],
+["Sudurpaschim","Bajhang","Lokendra Kadayat","092-421382","9801915737","Bajhang@imelifeinsurance.com",29.55,81.15],
+["Sudurpaschim","Bajura","Gopal Raj Upadhaya","097-541337","9801915722","Bajura@imelifeinsurance.com",29.35,81.35],
+["Sudurpaschim","Belauri","Pradip Tiwari","099-580473","9801914908","Belauri@imelifeinsurance.com",28.65,80.35],
+["Sudurpaschim","Bhajani","Bishal Chaudhary","091-590238","9801966616","Bhajani@imelifeinsurance.com",28.50,81.05],
+["Sudurpaschim","Dadeldhura","Surendra Bahadur Kshetri","096-420947","9801966617","Dadeldhura@imelifeinsurance.com",29.30,80.55],
+["Sudurpaschim","Darchula","Keshab Raj Joshi","093-420527","9801966608","Darchula@imelifeinsurance.com",29.85,80.65],
+["Sudurpaschim","Dhangadhi","Dipendra Kumar Shah","091-417780","9801901523","Dhangadhi@imelifeinsurance.com",28.70,80.60],
+["Sudurpaschim","Dipayal","Dinesh Raj Pathak","094-412165","9801914904","dipayal@imelifeinsurance.com",29.25,80.95],
+["Sudurpaschim","Jhalari","Pabendra Hamal","099-540267","9801966607","Jhalari@imelifeinsurance.com",28.90,80.45],
+["Sudurpaschim","Kolti","Ramita Kumari Shah","097-594190","9840096945","Kolti@imelifeinsurance.com",29.35,81.35],
+["Sudurpaschim","Lamki","Bal Bahadur Thapa","091-540524","9801901554","Lamki@imelifeinsurance.com",28.60,80.85],
+["Sudurpaschim","Mahendranagar","Krishna Murari Chataut","099-523831","9801901535","Mahendranagar@imelifeinsurance.com",28.95,80.35],
+["Sudurpaschim","Punarbas","Bishnu Bahadur Saud","099-420173","9801966608","Punarbas@imelifeinsurance.com",28.65,80.45],
+["Sudurpaschim","Shanfebagar","Jhankar Bahadur Saud","097-590134","9801966612","Sanfebagar@imelifeinsurance.com",29.15,81.25],
+["Sudurpaschim","Sukhad","Bir Bahadur Dhami","091-403053","9801901596","Sukhad@imelifeinsurance.com",28.60,80.95],
+["Sudurpaschim","Tikapur","Tulsi Devkota","091-560775","9801901530","Tikapur@imelifeinsurance.com",28.50,81.05]
+];
+var cur="All";
+var nepalBounds=[[26.20,79.90],[30.60,88.40]];
+var map=L.map('m',{center:[28.20,84.00],zoom:7,minZoom:7,maxZoom:16,maxBounds:nepalBounds,maxBoundsViscosity:1.0});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16}).addTo(map);
+map.setMaxBounds(nepalBounds);
+var mk=null;
+function toggleSide(){
+var s=document.getElementById('s');s.classList.toggle('hide');
+document.getElementById('toggle').innerText=s.classList.contains('hide')?'☰':'✕';
+setTimeout(function(){map.invalidateSize()},350);
+}
+function show(i){
+var b=D[i];
+document.getElementById('det').innerHTML='<div style="border:2px solid #d62300;padding:10px;border-radius:10px"><b>'+b[1]+'</b> <span class="tag">'+b[0]+'</span><br><br>Manager: '+(b[2]||'-')+'<br>Phone: '+(b[3]||'-')+'<br>Mobile: '+(b[4]||'-')+'<br>Email: '+(b[5]||'-')+'<br><br><a href="tel:'+(b[4]||b[3])+'">Call Garnus</a></div>';
+var els=document.querySelectorAll('.it');for(var k=0;k<els.length;k++)els[k].classList.remove('on');
+var el=document.getElementById('b'+i);if(el)el.classList.add('on');
+if(mk)map.removeLayer(mk);mk=L.marker([b[6],b[7]]).addTo(map);mk.bindPopup('<b>IME Life - '+b[1]+'</b><br>'+b[0]+'<br>'+(b[2]||'')+'<br>'+(b[3]||'')+'<br>'+(b[4]||'')).openPopup();map.setView([b[6],b[7]],11);
+if(window.innerWidth<800){document.getElementById('s').classList.add('hide');document.getElementById('toggle').innerText='☰';setTimeout(function(){map.invalidateSize()},350);}
+}
+function render(){
+var q=document.getElementById('ss').value.toLowerCase();var h='';var c=0;
+for(var i=0;i<D.length;i++){var b=D[i];if(cur!=='All'&&b[0]!==cur)continue;if(q&&b[1].toLowerCase().indexOf(q)===-1&&b[2].toLowerCase().indexOf(q)===-1)continue;c++;h+='<div class="it" id="b'+i+'" onclick="show('+i+')"><b>'+b[1]+'</b> <span class="tag">'+b[0]+'</span><br><small>'+(b[2]||'-')+' - '+(b[3]||'')+'</small></div>';}
+document.getElementById('tot').innerText=cur+' : '+c+' branch';document.getElementById('list').innerHTML=h||'Kei bhetena';
+}
+function setP(p){cur=p;render();var bs=document.querySelectorAll('.b');for(var i=0;i<bs.length;i++)bs[i].classList.remove('on');document.getElementById('btn-'+p).classList.add('on');}
+var ps=["All","Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpaschim"];var bh='';for(var i=0;i<ps.length;i++)bh+='<button class="b" id="btn-'+ps[i]+'" onclick="setP(\''+ps[i]+'\')">'+ps[i]+'</button>';document.getElementById('btns').innerHTML=bh;document.getElementById('btn-All').classList.add('on');
+document.getElementById('ss').addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
