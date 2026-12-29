@@ -196,8 +196,12 @@ var D=[
 ];
 var cur="All";
 var nepalBounds=[[26.20,79.90],[30.60,88.40]];
-var map=L.map('m',{center:[28.20,84.00],zoom:7,minZoom:7,maxZoom:16,maxBounds:nepalBounds,maxBoundsViscosity:1.0});
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16}).addTo(map);
+var map=L.map('m',{center:[28.20,84.00],zoom:7,minZoom:7,maxZoom:19,maxBounds:nepalBounds,maxBoundsViscosity:1.0});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+var satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
+var normal=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19});
+L.control.layers({'Bato Map':normal,'Satellite (Ghar Dekhine)':satellite}).addTo(map);
+  
 map.setMaxBounds(nepalBounds);
 var mk=null,sel=null,fromLatLng=null,fromMk=null,routeLine=null;
 function toggleSide(){
