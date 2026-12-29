@@ -18,10 +18,22 @@ body{margin:0;font-family:Arial;display:flex}
 .tag{background:#d62300;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px}
 input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:6px 0}
 @media(max-width:800px){#s{position:absolute;z-index:999;box-shadow:0 0 20px rgba(0,0,0,.3)}#s.hide{width:0}}
+.btn{display:block;text-align:center;background:#d62300;color:#fff;padding:11px;border-radius:8px;margin:6px 0;border:0;width:100%;cursor:pointer;text-decoration:none;font-size:15px;box-sizing:border-box}
+.btn2{background:#fff;color:#d62300;border:1px solid #d62300}
+#route{background:#eef6ff;border:1px solid #bcd6ff;padding:10px;border-radius:10px;margin:8px 0;display:none}
 </style>
 </head>
 <body>
-<div id="s"><h2 style="color:#d62300;margin:0">IME Life Insurance</h2><p>156 Branches - Nepal Only</p><div id="btns"></div><input id="ss" placeholder="Search Branch..."><p><b id="tot"></b></p><div id="det"></div><div id="list"></div></div>
+<div id="s"><h2 style="color:#d62300;margin:0">IME Life Insurance</h2><p>156 Branches - Nepal Only</p><div id="btns"></div><input id="ss" placeholder="Search Branch...">
+  <div style="background:#fff7f5;padding:10px;border-radius:10px">
+<b>Direction</b>
+<input id="from" placeholder="From: thau type garnus, eg Kalanki">
+<button class="btn btn2" onclick="myLoc()">📍 Mero Location Use Garnus</button>
+<p id="toTxt" style="margin:6px 0">To: pahila branch chhannus</p>
+<button class="btn" onclick="getRoute()">🚗 Bato Ra Time Hernus</button>
+<div id="route"></div>
+</div>
+  <p><b id="tot"></b></p><div id="det"></div><div id="list"></div></div>
 <div id="m"><button id="toggle" onclick="toggleSide()" title="List Lukau / Dekhau">☰</button></div>
 <script>
 var D=[
@@ -187,7 +199,7 @@ var nepalBounds=[[26.20,79.90],[30.60,88.40]];
 var map=L.map('m',{center:[28.20,84.00],zoom:7,minZoom:7,maxZoom:16,maxBounds:nepalBounds,maxBoundsViscosity:1.0});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16}).addTo(map);
 map.setMaxBounds(nepalBounds);
-var mk=null;
+var mk=null,sel=null,fromLatLng=null,fromMk=null,routeLine=null;
 function toggleSide(){
 var s=document.getElementById('s');s.classList.toggle('hide');
 document.getElementById('toggle').innerText=s.classList.contains('hide')?'☰':'✕';
@@ -195,6 +207,8 @@ setTimeout(function(){map.invalidateSize()},350);
 }
 function show(i){
 var b=D[i];
+sel=b;
+document.getElementById('toTxt').innerHTML='To: <b>'+b[1]+' Branch</b>';
 document.getElementById('det').innerHTML='<div style="border:2px solid #d62300;padding:10px;border-radius:10px"><b>'+b[1]+'</b> <span class="tag">'+b[0]+'</span><br><br>Manager: '+(b[2]||'-')+'<br>Phone: '+(b[3]||'-')+'<br>Mobile: '+(b[4]||'-')+'<br>Email: '+(b[5]||'-')+'<br><br><a href="tel:'+(b[4]||b[3])+'">Call Garnus</a></div>';
 var els=document.querySelectorAll('.it');for(var k=0;k<els.length;k++)els[k].classList.remove('on');
 var el=document.getElementById('b'+i);if(el)el.classList.add('on');
@@ -210,6 +224,11 @@ function setP(p){cur=p;render();var bs=document.querySelectorAll('.b');for(var i
 var ps=["All","Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpaschim"];var bh='';for(var i=0;i<ps.length;i++)bh+='<button class="b" id="btn-'+ps[i]+'" onclick="setP(\''+ps[i]+'\')">'+ps[i]+'</button>';document.getElementById('btns').innerHTML=bh;document.getElementById('btn-All').classList.add('on');
 document.getElementById('ss').addEventListener('input',render);
 render();
+function setFrom(lat,lng,name){fromLatLng=[lat,lng];document.getElementById('from').value=name;if(fromMk)map.removeLayer(fromMk);fromMk=L.marker([lat,lng]).addTo(map).bindPopup('From: '+name);map.setView([lat,lng],11);}
+function myLoc(){if(!navigator.geolocation)return alert('Location mildaina');navigator.geolocation.getCurrentPosition(function(p){setFrom(p.coords.latitude,p.coords.longitude,'Mero Location')},function(){alert('Location Allow garnus hai')});}
+function getRoute(){if(!sel)return alert('Pahila branch chhannus');var q=document.getElementById('from').value.trim();if(fromLatLng&&(!q||q==='Mero Location'))return routeNow();if(!q)return alert('From ma thau type garnus, wa Mero Location thichnus');fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=np&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){if(!d.length)return alert('Thau bhetena');setFrom(parseFloat(d[0].lat),parseFloat(d[0].lon),q);routeNow();});}
+function routeNow(){fetch('https://router.project-osrm.org/route/v1/driving/'+fromLatLng[1]+','+fromLatLng[0]+';'+sel[7]+','+sel[6]+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(d){if(!d.routes||!d.routes.length)return alert('Bato bhetena');var rt=d.routes[0],km=(rt.distance/1000).toFixed(1),min=Math.round(rt.duration/60);var time=min>=60?Math.floor(min/60)+' ghanta '+(min%60)+' minute':min+' minute';var box=document.getElementById('route');box.style.display='block';box.innerHTML='<b>'+document.getElementById('from').value+' → '+sel[1]+'</b><br>🚗 '+km+' km<br>⏱️ Karib '+time+' lagcha<br><a target="_blank" href="https://www.google.com/maps/dir/?api=1&origin='+fromLatLng[0]+','+fromLatLng[1]+'&destination='+sel[6]+','+sel[7]+'">Google Map Ma Kholnus</a>';if(routeLine)map.removeLayer(routeLine);routeLine=L.geoJSON(rt.geometry,{style:{color:'#d62300',weight:5}}).addTo(map);map.fitBounds(routeLine.getBounds(),{padding:[30,30]});});}
+  
 </script>
 </body>
 </html>
